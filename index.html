@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Target Tembak Peluang, Kombinasi & Permutasi - Media Pembelajaran Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara tembakan & jawaban -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        arena: ['Fredoka', 'cursive'],
+                    },
+                    colors: {
+                        arenabg: '#EFF6FF',
+                        arenasky: '#DBEAFE',
+                        targetred: '#EF4444',
+                        targetgold: '#F59E0B',
+                        targetemerald: '#10B981',
+                        arenaframe: '#1E293B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #EFF6FF;
+            background-image: radial-gradient(#93C5FD 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+            color: #1E293B;
+        }
+        .arena-card {
+            background: #FFFFFF;
+            border: 3px solid #1E293B;
+            box-shadow: 5px 5px 0px #1E293B;
+        }
+        .arena-btn {
+            border: 2.5px solid #1E293B;
+            box-shadow: 3px 3px 0px #1E293B;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+        }
+        .arena-btn:hover:not(:disabled) {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #1E293B;
+        }
+        .arena-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #1E293B;
+        }
+        .tab-arena-active {
+            background-color: #2563EB !important;
+            color: #FFFFFF !important;
+            box-shadow: 4px 4px 0px #1E293B;
+        }
+        .formula-arena {
+            background-color: #F8FAFC;
+            border: 2px dashed #2563EB;
+        }
+        @keyframes shotFlash {
+            0% { transform: scale(0.75); opacity: 0.9; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        .shot-ring {
+            animation: shotFlash 0.45s ease-out forwards;
+        }
+        @keyframes squadPop {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .squad-member-pop {
+            animation: squadPop 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-200">
+
+    <!-- Header & Navigasi -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b-[3px] border-arenaframe">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+                <!-- Brand Arena -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-arenasky border-[2.5px] border-arenaframe flex items-center justify-center shadow-[3px_3px_0px_#1E293B] shrink-0">
+                        <!-- SVG Sasaran Tembak -->
+                        <svg viewBox="0 0 100 100" class="w-10 h-10">
+                            <circle cx="50" cy="50" r="36" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+                            <circle cx="50" cy="50" r="24" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+                            <circle cx="50" cy="50" r="12" fill="#EF4444" stroke="#1E293B" stroke-width="3.5"/>
+                            <circle cx="50" cy="50" r="4.5" fill="#FDE047"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-arena text-2xl md:text-3xl font-bold tracking-wide text-arenaframe">Tembak <span class="text-blue-600">PKP</span></h1>
+                            <span class="bg-amber-200 text-arenaframe text-[10px] font-extrabold px-2 py-0.5 rounded-full border-2 border-arenaframe">10 SOAL &bull; 5 ORANG</span>
+                        </div>
+                        <p class="text-xs text-slate-600 font-medium">Game Tembak Target: Peluang, Kombinasi & Permutasi</p>
+                    </div>
+                </div>
+
+                <!-- Navigasi Tab -->
+                <nav class="flex flex-wrap justify-center gap-1.5 md:gap-2" id="navTabs">
+                    <button onclick="switchTab('tujuan')" id="tab-tujuan" class="tab-btn arena-btn tab-arena-active px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-white text-arenaframe">
+                        🎯 Tujuan
+                    </button>
+                    <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn arena-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-white text-arenaframe hover:bg-blue-50">
+                        📖 Materi Lengkap
+                    </button>
+                    <button onclick="switchTab('contoh')" id="tab-contoh" class="tab-btn arena-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-white text-arenaframe hover:bg-blue-50">
+                        ✏️ Contoh Soal
+                    </button>
+                    <button onclick="switchTab('game')" id="tab-game" class="tab-btn arena-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-white text-arenaframe hover:bg-blue-50">
+                        🔫 Game Tembak (10)
+                    </button>
+                    <button onclick="switchTab('refleksi')" id="tab-refleksi" class="tab-btn arena-btn px-3 py-1.5 rounded-xl text-xs md:text-sm font-bold bg-white text-arenaframe hover:bg-blue-50">
+                        ✨ Refleksi
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- 1. TUJUAN PEMBELAJARAN -->
+        <section id="sec-tujuan" class="tab-section space-y-6">
+            <div class="arena-card rounded-3xl p-6 md:p-8">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="space-y-4 flex-1">
+                        <div class="inline-flex items-center gap-2 bg-arenasky px-3.5 py-1 rounded-full border-2 border-arenaframe text-xs font-extrabold text-blue-900">
+                            <span>🎯 Misi Arena Tembak</span>
+                            <span>"Mulai dengan 5 Orang, Jawab Benar Tambah 1 Orang!"</span>
+                        </div>
+                        <h2 class="font-arena text-3xl md:text-4xl font-bold text-arenaframe">Tujuan Pembelajaran Peluang, Kombinasi & Permutasi</h2>
+                        <p class="text-sm md:text-base text-slate-700 leading-relaxed">
+                            Selamat datang di arena <strong>Tembak PKP</strong>! Kamu akan mengerjakan <strong>10 soal</strong> dengan modal awal <strong>5 orang</strong>. Setiap jawaban benar menambah <strong>+1 orang</strong>, sedangkan jawaban salah mengurangi orang—dan jika kamu <strong>5 kali salah berturut-turut</strong>, semua orang di pasukanmu akan hilang! Setelah menyelesaikan materi dan game ini, kamu diharapkan mampu:
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <div class="p-4 rounded-2xl bg-blue-50/80 border-2 border-arenaframe flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 border-2 border-arenaframe text-xs">1</span>
+                                <p class="text-xs md:text-sm font-medium text-slate-800">Memahami konsep <strong>peluang kejadian</strong> <code>P(A) = n(A) / n(S)</code> dan ruang sampel.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-amber-50/80 border-2 border-arenaframe flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-amber-400 text-arenaframe font-bold flex items-center justify-center shrink-0 border-2 border-arenaframe text-xs">2</span>
+                                <p class="text-xs md:text-sm font-medium text-slate-800">Menghitung <strong>permutasi</strong> <code>P(n, r)</code> ketika urutan penyusunan objek diperhatikan.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-amber-50/80 border-2 border-arenaframe flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-amber-400 text-arenaframe font-bold flex items-center justify-center shrink-0 border-2 border-arenaframe text-xs">3</span>
+                                <p class="text-xs md:text-sm font-medium text-slate-800">Menghitung <strong>kombinasi</strong> <code>C(n, r)</code> ketika urutan pemilihan objek tidak diperhatikan.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-rose-50/80 border-2 border-arenaframe flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-rose-500 text-white font-bold flex items-center justify-center shrink-0 border-2 border-arenaframe text-xs">4</span>
+                                <p class="text-xs md:text-sm font-medium text-slate-800">Membedakan kapan menggunakan permutasi, kombinasi, atau peluang dalam soal cerita.</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex flex-wrap gap-3">
+                            <button onclick="switchTab('materi')" class="arena-btn bg-blue-600 text-white font-bold px-6 py-3 rounded-2xl text-sm">
+                                📖 Pelajari Materi Dulu
+                            </button>
+                            <button onclick="switchTab('game')" class="arena-btn bg-rose-500 text-white font-bold px-6 py-3 rounded-2xl text-sm">
+                                🔫 Mulai Game Tembak (10 Soal)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Target & Penembak -->
+                    <div class="w-48 md:w-56 shrink-0 flex flex-col items-center">
+                        <svg viewBox="0 0 210 175" class="w-full h-auto">
+                            <!-- Papan target besar -->
+                            <circle cx="135" cy="78" r="52" fill="#EF4444" stroke="#1E293B" stroke-width="4.5"/>
+                            <circle cx="135" cy="78" r="35" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+                            <circle cx="135" cy="78" r="18" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+                            <circle cx="135" cy="78" r="6" fill="#FDE047"/>
+                            <!-- Tiang target -->
+                            <line x1="135" y1="130" x2="135" y2="158" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="105" y1="158" x2="165" y2="158" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                            <!-- Karakter penembak mini di kiri -->
+                            <circle cx="46" cy="64" r="16" fill="#FDE68A" stroke="#1E293B" stroke-width="4"/>
+                            <path d="M24,132 C24,96 68,96 68,132 Z" fill="#2563EB" stroke="#1E293B" stroke-width="4"/>
+                            <!-- Peluncur / mainan tembak arah kanan -->
+                            <rect x="64" y="96" width="30" height="10" rx="4" fill="#475569" stroke="#1E293B" stroke-width="3"/>
+                            <line x1="98" y1="101" x2="112" y2="92" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-arena text-sm text-blue-800 mt-1">Bidik Jawaban yang Tepat!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. MATERI LENGKAP: PELUANG, KOMBINASI & PERMUTASI -->
+        <section id="sec-materi" class="tab-section hidden space-y-4">
+            <div class="arena-card rounded-3xl p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-blue-100 pb-3">
+                    <div>
+                        <h2 class="font-arena text-3xl font-bold text-arenaframe">📖 Materi Lengkap: Peluang, Kombinasi & Permutasi</h2>
+                        <p class="text-xs md:text-sm text-slate-600">Klik setiap kartu materi di bawah ini untuk membuka rumus, perbedaan, dan contoh ringkasnya.</p>
+                    </div>
+                    <span class="bg-arenasky border-2 border-arenaframe px-3 py-1 rounded-xl text-xs font-extrabold text-blue-900 self-start">5 Topik Inti</span>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Topik 1 -->
+                    <div class="border-2 border-arenaframe rounded-2xl overflow-hidden bg-white">
+                        <button onclick="toggleAcc(1)" class="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-arenasky text-left font-bold text-arenaframe transition">
+                            <span class="flex items-center gap-2"><span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-md border border-arenaframe">01</span> Faktorial & Aturan Perkalian (Counting Principle)</span>
+                            <span id="acc-icon-1" class="font-arena text-2xl font-bold">−</span>
+                        </button>
+                        <div id="acc-body-1" class="p-4 text-sm text-slate-700 space-y-2 border-t-2 border-arenaframe">
+                            <div class="formula-arena p-3 rounded-xl font-bold text-arenaframe text-center space-y-1">
+                                <p>n! = n &times; (n &minus; 1) &times; (n &minus; 2) &times; ... &times; 2 &times; 1 &nbsp;&nbsp;dan&nbsp;&nbsp; 0! = 1</p>
+                            </div>
+                            <p class="text-xs md:text-sm"><strong>Aturan Perkalian:</strong> Jika kejadian 1 dapat terjadi dengan <code>k<sub>1</sub></code> cara dan kejadian 2 dapat terjadi dengan <code>k<sub>2</sub></code> cara secara berurutan, maka keduanya dapat terjadi bersama-sama dengan <code>k<sub>1</sub> &times; k<sub>2</sub></code> cara.</p>
+                        </div>
+                    </div>
+
+                    <!-- Topik 2 -->
+                    <div class="border-2 border-arenaframe rounded-2xl overflow-hidden bg-white">
+                        <button onclick="toggleAcc(2)" class="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-arenasky text-left font-bold text-arenaframe transition">
+                            <span class="flex items-center gap-2"><span class="bg-amber-400 text-arenaframe text-xs px-2 py-0.5 rounded-md border border-arenaframe">02</span> Permutasi (Urutan Diperhatikan)</span>
+                            <span id="acc-icon-2" class="font-arena text-2xl font-bold">+</span>
+                        </button>
+                        <div id="acc-body-2" class="hidden p-4 text-sm text-slate-700 space-y-2 border-t-2 border-arenaframe">
+                            <p><strong>Permutasi</strong> adalah susunan terurut dari <code>r</code> unsur yang diambil dari <code>n</code> unsur berbeda (<code>r &le; n</code>). Urutan penempatan berbeda menghasilkan susunan berbeda (misalnya jabatan Ketua, Sekretaris, Bendahara).</p>
+                            <div class="formula-arena p-3 rounded-xl font-bold text-arenaframe text-center">
+                                P(n, r) = <sub>n</sub>P<sub>r</sub> = n! / (n &minus; r)!
+                            </div>
+                            <p class="text-xs md:text-sm"><strong>Permutasi unsur sama:</strong> Jika dari <code>n</code> unsur terdapat unsur yang sama sebanyak <code>k<sub>1</sub>, k<sub>2</sub>, ...</code>, maka banyak susunannya adalah <code>n! / (k<sub>1</sub>! &middot; k<sub>2</sub>! &middot; ...)</code>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Topik 3 -->
+                    <div class="border-2 border-arenaframe rounded-2xl overflow-hidden bg-white">
+                        <button onclick="toggleAcc(3)" class="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-arenasky text-left font-bold text-arenaframe transition">
+                            <span class="flex items-center gap-2"><span class="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-md border border-arenaframe">03</span> Kombinasi (Urutan Tidak Diperhatikan)</span>
+                            <span id="acc-icon-3" class="font-arena text-2xl font-bold">+</span>
+                        </button>
+                        <div id="acc-body-3" class="hidden p-4 text-sm text-slate-700 space-y-2 border-t-2 border-arenaframe">
+                            <p><strong>Kombinasi</strong> adalah cara memilih <code>r</code> unsur dari <code>n</code> unsur berbeda tanpa memperhatikan urutannya (misalnya memilih anggota tim atau mengambil bola sekaligus).</p>
+                            <div class="formula-arena p-3 rounded-xl font-bold text-arenaframe text-center">
+                                C(n, r) = <sub>n</sub>C<sub>r</sub> = n! / ( r! &middot; (n &minus; r)! )
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Topik 4 -->
+                    <div class="border-2 border-arenaframe rounded-2xl overflow-hidden bg-white">
+                        <button onclick="toggleAcc(4)" class="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-arenasky text-left font-bold text-arenaframe transition">
+                            <span class="flex items-center gap-2"><span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-md border border-arenaframe">04</span> Peluang Suatu Kejadian</span>
+                            <span id="acc-icon-4" class="font-arena text-2xl font-bold">+</span>
+                        </button>
+                        <div id="acc-body-4" class="hidden p-4 text-sm text-slate-700 space-y-2 border-t-2 border-arenaframe">
+                            <div class="formula-arena p-3 rounded-xl font-bold text-arenaframe text-center space-y-1">
+                                <p>P(A) = n(A) / n(S) &nbsp;&nbsp;|&nbsp;&nbsp; 0 &le; P(A) &le; 1</p>
+                                <p class="text-xs font-semibold text-slate-600">Peluang Komplemen: P(A<sup>c</sup>) = 1 &minus; P(A)</p>
+                            </div>
+                            <p class="text-xs md:text-sm"><code>n(A)</code> adalah banyak anggota kejadian A, dan <code>n(S)</code> adalah banyak seluruh titik sampel pada ruang sampel S.</p>
+                        </div>
+                    </div>
+
+                    <!-- Topik 5 -->
+                    <div class="border-2 border-arenaframe rounded-2xl overflow-hidden bg-white">
+                        <button onclick="toggleAcc(5)" class="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-arenasky text-left font-bold text-arenaframe transition">
+                            <span class="flex items-center gap-2"><span class="bg-amber-400 text-arenaframe text-xs px-2 py-0.5 rounded-md border border-arenaframe">05</span> Trik Cepat Membedakan Permutasi & Kombinasi</span>
+                            <span id="acc-icon-5" class="font-arena text-2xl font-bold">+</span>
+                        </button>
+                        <div id="acc-body-5" class="hidden p-4 text-sm text-slate-700 space-y-2 border-t-2 border-arenaframe">
+                            <ul class="list-disc pl-5 space-y-1 text-xs md:text-sm">
+                                <li>Tanya pada diri sendiri: <em>"Jika posisi/urutannya ditukar, apakah dianggap hasil yang berbeda?"</em></li>
+                                <li>Jika <strong>YA</strong> (seperti susunan kode, juara 1–2–3, barisan duduk) &rarr; gunakan <strong>Permutasi</strong>.</li>
+                                <li>Jika <strong>TIDAK</strong> (seperti memilih delegasi kelompok, salaman, ambil buah/bola sekaligus) &rarr; gunakan <strong>Kombinasi</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CONTOH SOAL & PEMBAHASAN -->
+        <section id="sec-contoh" class="tab-section hidden space-y-4">
+            <div class="arena-card rounded-3xl p-6 space-y-5">
+                <div class="border-b-2 border-blue-100 pb-3">
+                    <h2 class="font-arena text-3xl font-bold text-arenaframe">✏️ Contoh Soal & Pembahasan</h2>
+                    <p class="text-xs md:text-sm text-slate-600">Pelajari contoh soal Peluang, Kombinasi, dan Permutasi sebelum bermain game tembak!</p>
+                </div>
+
+                <!-- Contoh 1: Permutasi -->
+                <div class="p-5 rounded-2xl border-2 border-arenaframe bg-white space-y-2">
+                    <span class="bg-amber-300 border border-arenaframe text-xs font-extrabold px-2.5 py-1 rounded-lg">Contoh 1 &bull; Permutasi</span>
+                    <p class="font-semibold text-slate-900 pt-1">Dari 6 calon pengurus OSIS akan dipilih Ketua, Sekretaris, dan Bendahara. Banyak susunan pengurus yang mungkin adalah...</p>
+                    <button onclick="toggleSol(1)" class="arena-btn bg-blue-50 hover:bg-arenasky text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎯 Lihat / Sembunyikan Pembahasan
+                    </button>
+                    <div id="sol-1" class="hidden mt-3 p-4 rounded-xl formula-arena text-sm space-y-1">
+                        <p>Karena jabatan berbeda (urutan diperhatikan), gunakan permutasi P(6, 3):</p>
+                        <p class="font-bold text-blue-900">P(6, 3) = 6! / (6 − 3)! = 6! / 3! = 6 × 5 × 4 = 120 susunan.</p>
+                    </div>
+                </div>
+
+                <!-- Contoh 2: Kombinasi -->
+                <div class="p-5 rounded-2xl border-2 border-arenaframe bg-white space-y-2">
+                    <span class="bg-rose-400 text-white border border-arenaframe text-xs font-extrabold px-2.5 py-1 rounded-lg">Contoh 2 &bull; Kombinasi</span>
+                    <p class="font-semibold text-slate-900 pt-1">Sebuah tim bulu tangkis ganda dipilih dari 6 pemain. Banyak pasangan ganda yang dapat dibentuk adalah...</p>
+                    <button onclick="toggleSol(2)" class="arena-btn bg-blue-50 hover:bg-arenasky text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎯 Lihat / Sembunyikan Pembahasan
+                    </button>
+                    <div id="sol-2" class="hidden mt-3 p-4 rounded-xl formula-arena text-sm space-y-1">
+                        <p>Pasangan ganda tidak membedakan urutan (A-B sama dengan B-A), gunakan kombinasi C(6, 2):</p>
+                        <p class="font-bold text-blue-900">C(6, 2) = (6 × 5) / (2 × 1) = 15 pasangan.</p>
+                    </div>
+                </div>
+
+                <!-- Contoh 3: Peluang -->
+                <div class="p-5 rounded-2xl border-2 border-arenaframe bg-white space-y-2">
+                    <span class="bg-blue-600 text-white border border-arenaframe text-xs font-extrabold px-2.5 py-1 rounded-lg">Contoh 3 &bull; Peluang</span>
+                    <p class="font-semibold text-slate-900 pt-1">Sebuah dadu bersisi enam dilempar sekali. Peluang muncul mata dadu bilangan prima adalah...</p>
+                    <button onclick="toggleSol(3)" class="arena-btn bg-blue-50 hover:bg-arenasky text-xs font-bold px-3.5 py-2 rounded-xl">
+                        🎯 Lihat / Sembunyikan Pembahasan
+                    </button>
+                    <div id="sol-3" class="hidden mt-3 p-4 rounded-xl formula-arena text-sm space-y-1">
+                        <p>Ruang sampel n(S) = 6. Bilangan prima pada dadu adalah {2, 3, 5}, maka n(A) = 3.</p>
+                        <p class="font-bold text-blue-900">P(A) = 3 / 6 = 1 / 2.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. GAME TEMBAK-TEMBAK (10 SOAL, AWAL 5 ORANG, BENAR +1, 5x SALAH BERTURUT-TURUT HILANG SEMUA) -->
+        <section id="sec-game" class="tab-section hidden space-y-5">
+            <!-- Panel Status Pasukan & Streak Salah -->
+            <div class="arena-card rounded-3xl p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <h2 class="font-arena text-2xl md:text-3xl font-bold text-arenaframe flex items-center gap-2">
+                            🔫 Arena Tembak PKP (10 Soal)
+                        </h2>
+                        <p class="text-xs md:text-sm text-slate-600">
+                            Awal <strong>5 orang</strong>. Jawaban <strong>Benar = +1 orang</strong>. Jawaban <strong>Salah = −1 orang</strong> (dan <strong>5x salah berturut-turut = semua orang hilang!</strong>).
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <div class="bg-blue-50 border-2 border-arenaframe px-3.5 py-2 rounded-2xl text-center">
+                            <span class="block text-[10px] font-bold text-blue-700 uppercase">Soal</span>
+                            <span id="gameQProgress" class="font-arena text-xl font-bold text-arenaframe">1 / 10</span>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-arenaframe px-3.5 py-2 rounded-2xl text-center">
+                            <span class="block text-[10px] font-bold text-emerald-700 uppercase">Jumlah Orang</span>
+                            <span id="squadCountBadge" class="font-arena text-xl font-bold text-emerald-700">5</span>
+                        </div>
+                        <div class="bg-rose-50 border-2 border-arenaframe px-3.5 py-2 rounded-2xl text-center">
+                            <span class="block text-[10px] font-bold text-rose-700 uppercase">Salah Beruntun</span>
+                            <span id="wrongStreakBadge" class="font-arena text-xl font-bold text-rose-600">0 / 5</span>
+                        </div>
+                        <button onclick="resetShootingGame()" class="arena-btn bg-white hover:bg-blue-50 px-3.5 py-2.5 rounded-2xl text-xs font-bold">
+                            🔄 Ulangi Game
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualisasi Barisan Orang (Dimulai 5 Orang, Bisa Bertambah Saat Benar & Berkurang Saat Salah) -->
+                <div class="bg-slate-50 border-2 border-arenaframe rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-arenaframe uppercase">👥 Pasukan Penembakmu:</span>
+                        <span id="squadStatusNote" class="text-xs font-bold text-blue-700">Modal awal: 5 orang siap menembak!</span>
+                    </div>
+                    <div id="peopleSquadVisual" class="flex flex-wrap items-center gap-2 min-h-[56px]">
+                        <!-- Ikon orang di-generate lewat JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Soal & Target Tembak -->
+            <div id="shootingQuestionCard" class="arena-card rounded-3xl p-6 md:p-8 space-y-5 relative overflow-hidden">
+                <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3">
+                    <span id="qTopicTag" class="bg-blue-600 text-white border-2 border-arenaframe px-3.5 py-1 rounded-full text-xs font-extrabold">
+                        Topik: Peluang
+                    </span>
+                    <span id="qScoreHint" class="bg-amber-200 border border-arenaframe px-3 py-1 rounded-full text-xs font-bold text-arenaframe">
+                        Benar: +1 Orang &bull; 5x Salah Beruntun: Hilang Semua
+                    </span>
+                </div>
+
+                <p id="shootQuestionPrompt" class="text-base md:text-lg font-bold text-arenaframe leading-relaxed"></p>
+
+                <!-- Tombol Target Jawaban A - E -->
+                <div id="shootTargetsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Di-generate via JS -->
+                </div>
+
+                <!-- Umpan Balik Tembakan & Pembahasan -->
+                <div id="shootFeedbackBox" class="hidden p-4 rounded-2xl border-2 border-arenaframe space-y-2">
+                    <p id="shootFeedbackTitle" class="font-arena text-lg font-bold"></p>
+                    <p id="shootFeedbackExplain" class="text-sm text-slate-800"></p>
+                    <div class="pt-1">
+                        <button id="btnNextShootQ" onclick="goNextShootQuestion()" class="arena-btn bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs md:text-sm">
+                            Lanjut Soal Berikutnya ➡️
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layar Akhir Game (Selesai 10 Soal atau Semua Orang Hilang) -->
+            <div id="shootGameOverCard" class="hidden arena-card rounded-3xl p-6 md:p-8 text-center space-y-4">
+                <div id="gameOverBadge" class="inline-block bg-amber-200 border-2 border-arenaframe px-4 py-1 rounded-full text-xs font-extrabold">
+                    🏁 HASIL AKHIR ARENA TEMBAK PKP
+                </div>
+                <h3 id="gameOverTitle" class="font-arena text-3xl md:text-4xl font-bold text-arenaframe">Misi Selesai!</h3>
+                <div class="flex justify-center flex-wrap gap-4">
+                    <div class="px-6 py-4 rounded-2xl border-2 border-arenaframe bg-emerald-50">
+                        <span class="block text-xs font-bold text-slate-600">SISA ORANG</span>
+                        <span id="finalPeopleCount" class="font-arena text-5xl font-bold text-emerald-700">5</span>
+                    </div>
+                    <div class="px-6 py-4 rounded-2xl border-2 border-arenaframe bg-blue-50">
+                        <span class="block text-xs font-bold text-slate-600">JAWABAN BENAR</span>
+                        <span id="finalCorrectTotal" class="font-arena text-5xl font-bold text-blue-700">0/10</span>
+                    </div>
+                    <div class="px-6 py-4 rounded-2xl border-2 border-arenaframe bg-amber-50">
+                        <span class="block text-xs font-bold text-slate-600">SKOR (0–100)</span>
+                        <span id="finalShootScore100" class="font-arena text-5xl font-bold text-arenaframe">0</span>
+                    </div>
+                </div>
+                <p id="gameOverDesc" class="text-sm text-slate-700 max-w-lg mx-auto"></p>
+                <div class="pt-2 flex flex-wrap justify-center gap-3">
+                    <button onclick="switchTab('refleksi')" class="arena-btn bg-blue-600 text-white font-bold px-6 py-3 rounded-2xl text-sm">
+                        ✨ Lanjut ke Refleksi Diri
+                    </button>
+                    <button onclick="resetShootingGame()" class="arena-btn bg-white text-arenaframe font-bold px-5 py-3 rounded-2xl text-sm">
+                        🔄 Main Lagi dari 5 Orang
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. REFLEKSI DIRI -->
+        <section id="sec-refleksi" class="tab-section hidden">
+            <div class="arena-card rounded-3xl p-6 md:p-8 max-w-3xl mx-auto space-y-6">
+                <div class="text-center space-y-1">
+                    <span class="inline-block bg-arenasky border-2 border-arenaframe px-3 py-0.5 rounded-full text-xs font-extrabold text-blue-900">✨ REFLEKSI AKHIR</span>
+                    <h2 class="font-arena text-3xl font-bold text-arenaframe">Refleksi Belajar Peluang, Kombinasi & Permutasi</h2>
+                    <p class="text-xs md:text-sm text-slate-600">Isi refleksi di bawah ini untuk membuat kartu ringkasan belajarmu.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs md:text-sm font-extrabold text-arenaframe mb-1">Nama Siswa & Kelas:</label>
+                        <input type="text" id="refPlayerName" placeholder="Contoh: Bagas Saputra - XII IPS 1" class="w-full px-4 py-2.5 rounded-xl border-2 border-arenaframe focus:bg-blue-50 focus:outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-extrabold text-arenaframe mb-2">1. Bagaimana tingkat pemahamanmu setelah belajar & bermain Tembak PKP?</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="playerMoodGroup">
+                            <button type="button" onclick="pickPlayerMood(this, '🎯 Sangat Paham & Mantap!')" class="player-mood-btn arena-btn bg-arenasky p-3 rounded-2xl text-xs font-bold text-center">
+                                🎯 Sangat Paham
+                            </button>
+                            <button type="button" onclick="pickPlayerMood(this, '🙂 Cukup Paham')" class="player-mood-btn arena-btn bg-white p-3 rounded-2xl text-xs font-bold text-center hover:bg-blue-50">
+                                🙂 Cukup Paham
+                            </button>
+                            <button type="button" onclick="pickPlayerMood(this, '🤔 Perlu Latihan Lagi')" class="player-mood-btn arena-btn bg-white p-3 rounded-2xl text-xs font-bold text-center hover:bg-blue-50">
+                                🤔 Perlu Latihan
+                            </button>
+                            <button type="button" onclick="pickPlayerMood(this, '😵 Masih Bingung')" class="player-mood-btn arena-btn bg-white p-3 rounded-2xl text-xs font-bold text-center hover:bg-blue-50">
+                                😵 Masih Bingung
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-extrabold text-arenaframe mb-1">2. Topik mana (Peluang, Kombinasi, atau Permutasi) yang paling mudah kamu kerjakan?</label>
+                        <textarea id="refPlayerEasy" rows="2" placeholder="Contoh: Menghitung peluang kejadian dan kombinasi pemilihan kelompok..." class="w-full px-4 py-2.5 rounded-xl border-2 border-arenaframe focus:bg-blue-50 focus:outline-none text-sm"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-extrabold text-arenaframe mb-1">3. Apa perbedaan utama antara permutasi dan kombinasi yang paling kamu ingat?</label>
+                        <textarea id="refPlayerTakeaway" rows="2" placeholder="Contoh: Permutasi memperhatikan urutan, sedangkan kombinasi tidak memperhatikan urutan..." class="w-full px-4 py-2.5 rounded-xl border-2 border-arenaframe focus:bg-blue-50 focus:outline-none text-sm"></textarea>
+                    </div>
+
+                    <button onclick="showPlayerReflection()" class="w-full arena-btn bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3.5 rounded-2xl text-sm">
+                        ✨ Tampilkan Kartu Refleksi
+                    </button>
+                </div>
+
+                <!-- Output Kartu Refleksi -->
+                <div id="playerReflectionCard" class="hidden p-5 rounded-2xl border-[3px] border-arenaframe bg-blue-50 space-y-2">
+                    <div class="flex items-center justify-between border-b-2 border-arenaframe pb-2">
+                        <span class="font-arena text-xl font-bold text-arenaframe">🎯 Kartu Refleksi PKP</span>
+                        <span class="bg-blue-600 text-white border-2 border-arenaframe px-3 py-0.5 rounded-full text-xs font-extrabold">
+                            Sisa Orang: <span id="refPeopleShow">5</span> &bull; Skor: <span id="refScoreShow">Belum Main</span>
+                        </span>
+                    </div>
+                    <p class="text-sm"><strong>Nama:</strong> <span id="outPlayerName">-</span></p>
+                    <p class="text-sm"><strong>Pemahaman:</strong> <span id="outPlayerMood">-</span></p>
+                    <p class="text-sm"><strong>Topik Dikuasai:</strong> <span id="outPlayerEasy">-</span></p>
+                    <p class="text-sm"><strong>Catatan Penting:</strong> <span id="outPlayerTakeaway">-</span></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t-[3px] border-arenaframe py-4 text-center text-xs font-semibold text-slate-600">
+        Tembak PKP &bull; Media Pembelajaran Interaktif Peluang, Kombinasi & Permutasi 🎯
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKA GAME TEMBAK-TEMBAK (10 SOAL, AWAL 5 ORANG) -->
+    <script>
+        let arenaSynth = null;
+        function playArenaTone(notes, dur = "16n") {
+            try {
+                if (!arenaSynth && typeof Tone !== 'undefined') {
+                    arenaSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    arenaSynth.volume.value = -10;
+                }
+                if (arenaSynth) {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    arenaSynth.triggerAttackRelease(notes, dur);
+                }
+            } catch (e) {}
+        }
+
+        function switchTab(tabId) {
+            playArenaTone("E5", "32n");
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+            const sec = document.getElementById('sec-' + tabId);
+            if (sec) sec.classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-arena-active');
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) activeBtn.classList.add('tab-arena-active');
+
+            if (tabId === 'refleksi') {
+                document.getElementById('refPeopleShow').innerText = peopleCount;
+                document.getElementById('refScoreShow').innerText = isGameFinished ? `${lastGameScore100} / 100` : 'Belum Selesai';
+            }
+        }
+
+        function toggleAcc(id) {
+            playArenaTone("D5", "32n");
+            const body = document.getElementById('acc-body-' + id);
+            const icon = document.getElementById('acc-icon-' + id);
+            if (!body || !icon) return;
+            if (body.classList.contains('hidden')) {
+                body.classList.remove('hidden');
+                icon.innerText = '−';
+            } else {
+                body.classList.add('hidden');
+                icon.innerText = '+';
+            }
+        }
+
+        function toggleSol(id) {
+            playArenaTone("G5", "32n");
+            const sol = document.getElementById('sol-' + id);
+            if (sol) sol.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // 10 SOAL PELUANG, KOMBINASI & PERMUTASI
+        // ==========================================
+        const pkpQuestions = [
+            {
+                topic: "Peluang",
+                q: "1. Sebuah koin dilempar sekali. Peluang muncul sisi Angka adalah...",
+                options: ["A. 0", "B. 1/4", "C. 1/2", "D. 3/4", "E. 1"],
+                answer: 2,
+                explanation: "Ruang sampel koin n(S) = 2 (Angka, Gambar) dan n(Angka) = 1, sehingga P(Angka) = 1/2."
+            },
+            {
+                topic: "Permutasi",
+                q: "2. Nilai dari permutasi P(5, 2) adalah...",
+                options: ["A. 10", "B. 15", "C. 20", "D. 25", "E. 60"],
+                answer: 2,
+                explanation: "P(5, 2) = 5! / (5 − 2)! = 5! / 3! = 5 × 4 = 20."
+            },
+            {
+                topic: "Kombinasi",
+                q: "3. Nilai dari kombinasi C(6, 2) adalah...",
+                options: ["A. 6", "B. 12", "C. 15", "D. 20", "E. 30"],
+                answer: 2,
+                explanation: "C(6, 2) = (6 × 5) / (2 × 1) = 30 / 2 = 15."
+            },
+            {
+                topic: "Permutasi (Soal Cerita)",
+                q: "4. Dari 5 pelari akan ditentukan juara 1, juara 2, dan juara 3. Banyak susunan juara yang mungkin adalah...",
+                options: ["A. 10", "B. 15", "C. 20", "D. 30", "E. 60"],
+                answer: 4,
+                explanation: "Karena posisi juara 1, 2, 3 berbeda (urutan penting), gunakan P(5, 3) = 5 × 4 × 3 = 60."
+            },
+            {
+                topic: "Kombinasi (Soal Cerita)",
+                q: "5. Dari 7 orang siswa akan dipilih 3 siswa untuk mengikuti seminar bersama. Banyak cara pemilihan tersebut adalah...",
+                options: ["A. 21", "B. 35", "C. 42", "D. 105", "E. 210"],
+                answer: 1,
+                explanation: "Pemilihan anggota seminar tidak memperhatikan urutan, maka C(7, 3) = (7 × 6 × 5) / (3 × 2 × 1) = 35."
+            },
+            {
+                topic: "Peluang",
+                q: "6. Dalam kantong terdapat 4 bola merah dan 6 bola biru. Jika diambil 1 bola secara acak, peluang terambil bola merah adalah...",
+                options: ["A. 1/5", "B. 2/5", "C. 3/5", "D. 2/3", "E. 4/9"],
+                answer: 1,
+                explanation: "Total bola n(S) = 4 + 6 = 10, bola merah n(M) = 4. Jadi P(M) = 4/10 = 2/5."
+            },
+            {
+                topic: "Permutasi Unsur Sama",
+                q: "7. Banyak susunan huruf yang dapat dibentuk dari kata 'MAMA' adalah...",
+                options: ["A. 4", "B. 6", "C. 8", "D. 12", "E. 24"],
+                answer: 1,
+                explanation: "Total 4 huruf dengan 'M' ada 2 dan 'A' ada 2: 4! / (2! × 2!) = 24 / 4 = 6 susunan."
+            },
+            {
+                topic: "Kombinasi & Aturan Perkalian",
+                q: "8. Tersedia 4 baju dan 3 celana. Banyak pasangan baju dan celana yang dapat dipilih adalah...",
+                options: ["A. 7", "B. 10", "C. 12", "D. 24", "E. 64"],
+                answer: 2,
+                explanation: "Dengan aturan perkalian: 4 × 3 = 12 pasangan."
+            },
+            {
+                topic: "Peluang Kombinasi",
+                q: "9. Sebuah kotak berisi 3 kelereng putih dan 2 kelereng hitam. Jika diambil 2 kelereng sekaligus, peluang terambil keduanya kelereng putih adalah...",
+                options: ["A. 1/10", "B. 3/10", "C. 2/5", "D. 1/2", "E. 3/5"],
+                answer: 1,
+                explanation: "n(S) = C(5, 2) = 10 dan n(A) = C(3, 2) = 3, sehingga P(A) = 3/10."
+            },
+            {
+                topic: "Peluang Komplemen",
+                q: "10. Jika peluang hujan besok adalah 0,35, maka peluang tidak hujan besok adalah...",
+                options: ["A. 0,15", "B. 0,35", "C. 0,55", "D. 0,65", "E. 0,75"],
+                answer: 3,
+                explanation: "P(tidak hujan) = 1 − P(hujan) = 1 − 0,35 = 0,65."
+            }
+        ];
+
+        // State Game Tembak-Tembak:
+        // - Dimulai dari 5 orang
+        // - Benar: +1 orang (reset salah beruntun jadi 0)
+        // - Salah: -1 orang (tidak kurang dari 0), salah beruntun +1; jika 5x salah berturut-turut -> semua orang hilang (0) & game berakhir
+        let shootIdx = 0;
+        let peopleCount = 5;
+        let wrongStreak = 0;
+        let correctShootCount = 0;
+        let isCurrentAnswered = false;
+        let isGameFinished = false;
+        let lastGameScore100 = 0;
+
+        function renderPeopleSquad() {
+            const visual = document.getElementById('peopleSquadVisual');
+            const badge = document.getElementById('squadCountBadge');
+            const streakBadge = document.getElementById('wrongStreakBadge');
+            const note = document.getElementById('squadStatusNote');
+
+            if (!visual) return;
+            visual.innerHTML = '';
+
+            if (peopleCount === 0) {
+                visual.innerHTML = `<span class="text-sm font-extrabold text-rose-600">💨 Semua orang telah hilang! (0 orang tersisa)</span>`;
+                note.innerText = "Semua orang hilang akibat 5x salah berturut-turut!";
+            } else {
+                for (let i = 0; i < peopleCount; i++) {
+                    const person = document.createElement('div');
+                    person.className = 'squad-member-pop w-11 h-12 rounded-2xl bg-arenasky border-2 border-arenaframe flex flex-col items-center justify-center shadow-[2px_2px_0px_#1E293B]';
+                    person.innerHTML = `
+                        <svg viewBox="0 0 40 44" class="w-8 h-9">
+                            <circle cx="20" cy="13" r="7" fill="#FDE68A" stroke="#1E293B" stroke-width="2.5"/>
+                            <path d="M9,38 C9,25 31,25 31,38 Z" fill="#2563EB" stroke="#1E293B" stroke-width="2.5"/>
+                        </svg>
+                    `;
+                    visual.appendChild(person);
+                }
+                note.innerText = `Ada ${peopleCount} orang di timmu (mulai dari 5 orang, benar +1 orang).`;
+            }
+
+            badge.innerText = peopleCount;
+            streakBadge.innerText = `${wrongStreak} / 5`;
+            document.getElementById('gameQProgress').innerText = `${Math.min(shootIdx + 1, pkpQuestions.length)} / ${pkpQuestions.length}`;
+        }
+
+        function renderShootQuestion() {
+            const qObj = pkpQuestions[shootIdx];
+            if (!qObj) return;
+
+            isCurrentAnswered = false;
+            document.getElementById('qTopicTag').innerText = `Soal ${shootIdx + 1}/10 • ${qObj.topic}`;
+            document.getElementById('shootQuestionPrompt').innerText = qObj.q;
+            document.getElementById('shootFeedbackBox').classList.add('hidden');
+
+            const container = document.getElementById('shootTargetsContainer');
+            container.innerHTML = '';
+
+            qObj.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'arena-btn bg-white hover:bg-rose-50 text-arenaframe p-4 rounded-2xl text-left text-sm font-bold flex items-center justify-between gap-2 cursor-pointer';
+                btn.innerHTML = `
+                    <span>${optText}</span>
+                    <span class="bg-arenasky border border-arenaframe px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0">🎯 Tembak</span>
+                `;
+                btn.onclick = () => fireAtOption(optIdx, btn);
+                container.appendChild(btn);
+            });
+
+            renderPeopleSquad();
+        }
+
+        function fireAtOption(selectedIdx, clickedBtn) {
+            if (isCurrentAnswered || isGameFinished) return;
+            isCurrentAnswered = true;
+
+            const qObj = pkpQuestions[shootIdx];
+            const allBtns = document.getElementById('shootTargetsContainer').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            const fbBox = document.getElementById('shootFeedbackBox');
+            const fbTitle = document.getElementById('shootFeedbackTitle');
+            const fbExplain = document.getElementById('shootFeedbackExplain');
+            const nextBtn = document.getElementById('btnNextShootQ');
+
+            // Efek cincin tembakan
+            const ring = document.createElement('span');
+            ring.className = 'shot-ring bg-rose-400/50 rounded-2xl inset-0 absolute pointer-events-none';
+            clickedBtn.style.position = 'relative';
+            clickedBtn.appendChild(ring);
+
+            if (selectedIdx === qObj.answer) {
+                // BENAR: +1 orang & reset salah beruntun
+                correctShootCount++;
+                peopleCount += 1;
+                wrongStreak = 0;
+
+                clickedBtn.classList.remove('bg-white', 'hover:bg-rose-50');
+                clickedBtn.classList.add('bg-emerald-200', 'text-arenaframe');
+                playArenaTone(["C5", "E5", "G5", "C6"], "16n");
+
+                fbBox.className = 'p-4 rounded-2xl border-2 border-arenaframe bg-emerald-50 space-y-2';
+                fbTitle.className = 'font-arena text-lg font-bold text-emerald-800';
+                fbTitle.innerText = `💥 Tembakan Tepat! +1 Orang (Sekarang ${peopleCount} Orang)`;
+            } else {
+                // SALAH: -1 orang (min 0), salah beruntun +1
+                peopleCount = Math.max(0, peopleCount - 1);
+                wrongStreak += 1;
+
+                clickedBtn.classList.remove('bg-white', 'hover:bg-rose-50');
+                clickedBtn.classList.add('bg-rose-200', 'text-rose-950');
+                if (allBtns[qObj.answer]) {
+                    allBtns[qObj.answer].classList.remove('bg-white');
+                    allBtns[qObj.answer].classList.add('bg-emerald-100');
+                }
+                playArenaTone(["E3", "C3"], "8n");
+
+                // Cek syarat 5 kali salah berturut-turut -> semua orang hilang
+                if (wrongStreak >= 5) {
+                    peopleCount = 0;
+                    fbBox.className = 'p-4 rounded-2xl border-2 border-arenaframe bg-rose-100 space-y-2';
+                    fbTitle.className = 'font-arena text-lg font-bold text-rose-800';
+                    fbTitle.innerText = `💨 5x Salah Berturut-Turut! Semua Orang Hilang!`;
+                } else {
+                    fbBox.className = 'p-4 rounded-2xl border-2 border-arenaframe bg-rose-50 space-y-2';
+                    fbTitle.className = 'font-arena text-lg font-bold text-rose-700';
+                    fbTitle.innerText = `❌ Tembakan Meleset! −1 Orang (Sisa ${peopleCount} Orang • Salah Beruntun: ${wrongStreak}/5)`;
+                }
+            }
+
+            fbExplain.innerText = qObj.explanation;
+            nextBtn.innerText = (wrongStreak >= 5 || shootIdx + 1 >= pkpQuestions.length)
+                ? '🏆 Lihat Hasil Akhir'
+                : 'Lanjut Soal Berikutnya ➡️';
+
+            fbBox.classList.remove('hidden');
+            renderPeopleSquad();
+        }
+
+        function goNextShootQuestion() {
+            if (wrongStreak >= 5) {
+                finishShootingGame(true);
+                return;
+            }
+
+            if (shootIdx + 1 < pkpQuestions.length) {
+                shootIdx++;
+                renderShootQuestion();
+            } else {
+                finishShootingGame(false);
+            }
+        }
+
+        function finishShootingGame(wipedOutByStreak) {
+            isGameFinished = true;
+            const score100 = Math.round((correctShootCount / pkpQuestions.length) * 100);
+            lastGameScore100 = score100;
+
+            document.getElementById('shootingQuestionCard').classList.add('hidden');
+            const overCard = document.getElementById('shootGameOverCard');
+            overCard.classList.remove('hidden');
+
+            document.getElementById('finalPeopleCount').innerText = peopleCount;
+            document.getElementById('finalCorrectTotal').innerText = `${correctShootCount}/${pkpQuestions.length}`;
+            document.getElementById('finalShootScore100').innerText = score100;
+
+            const titleEl = document.getElementById('gameOverTitle');
+            const descEl = document.getElementById('gameOverDesc');
+
+            if (wipedOutByStreak) {
+                titleEl.innerText = "💨 Semua Orang Hilang (5x Salah Berturut-Turut)!";
+                descEl.innerText = "Kamu mengalami 5 kesalahan beruntun sehingga semua orang hilang. Pelajari kembali materi Peluang, Kombinasi & Permutasi lalu coba ulangi!";
+            } else if (score100 >= 80) {
+                titleEl.innerText = "🎯 Penembak Jitu PKP!";
+                descEl.innerText = `Luar biasa! Kamu berhasil menyelesaikan 10 soal dengan ${correctShootCount} jawaban benar dan ${peopleCount} orang di pasukanmu.`;
+            } else {
+                titleEl.innerText = "🏁 10 Soal Selesai!";
+                descEl.innerText = `Kamu menjawab benar ${correctShootCount} dari 10 soal dan mengakhiri permainan dengan ${peopleCount} orang.`;
+            }
+
+            overCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetShootingGame() {
+            playArenaTone("C5", "16n");
+            shootIdx = 0;
+            peopleCount = 5;
+            wrongStreak = 0;
+            correctShootCount = 0;
+            isCurrentAnswered = false;
+            isGameFinished = false;
+            lastGameScore100 = 0;
+
+            document.getElementById('shootGameOverCard').classList.add('hidden');
+            document.getElementById('shootingQuestionCard').classList.remove('hidden');
+            renderShootQuestion();
+        }
+
+        // ==========================================
+        // REFLEKSI DIRI
+        // ==========================================
+        let chosenPlayerMood = "🎯 Sangat Paham & Mantap!";
+        function pickPlayerMood(btn, label) {
+            chosenPlayerMood = label;
+            playArenaTone("E5", "32n");
+            document.querySelectorAll('.player-mood-btn').forEach(b => {
+                b.classList.remove('bg-arenasky');
+                b.classList.add('bg-white');
+            });
+            btn.classList.remove('bg-white');
+            btn.classList.add('bg-arenasky');
+        }
+
+        function showPlayerReflection() {
+            playArenaTone("G5", "16n");
+            document.getElementById('outPlayerName').innerText = document.getElementById('refPlayerName').value.trim() || "Peserta Didik";
+            document.getElementById('outPlayerMood').innerText = chosenPlayerMood;
+            document.getElementById('outPlayerEasy').innerText = document.getElementById('refPlayerEasy').value.trim() || "Peluang, kombinasi, dan permutasi.";
+            document.getElementById('outPlayerTakeaway').innerText = document.getElementById('refPlayerTakeaway').value.trim() || "Permutasi memperhatikan urutan, kombinasi tidak memperhatikan urutan.";
+            document.getElementById('refPeopleShow').innerText = peopleCount;
+            document.getElementById('refScoreShow').innerText = isGameFinished ? `${lastGameScore100} / 100` : 'Belum Selesai';
+
+            document.getElementById('playerReflectionCard').classList.remove('hidden');
+        }
+
+        function initPKPApp() {
+            renderShootQuestion();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initPKPApp);
+        } else {
+            initPKPApp();
+        }
+    </script>
+</body>
+</html>
